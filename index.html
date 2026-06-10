@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Innings Restro & Cafe | Sip. Chill. Repeat.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js" defer></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-cream: #EADDCB; 
+            --dark-chocolate: #181311; 
+            --text-main: #231B15;
+            --text-muted: #665D55;
+            --white: #FFFFFF;
+            --gold: #D4AF37;
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+            --transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Prevent Horizontal Scroll on all devices completely */
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+            position: relative;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Hide main page scrollbar for cleaner look */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F4F1EA; }
+        ::-webkit-scrollbar-thumb { background: #d4c8b8; border-radius: 10px; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
+        body { 
+            font-family: var(--font-sans); 
+            background-color: #F4F1EA; 
+            color: var(--text-main); 
+            line-height: 1.6; 
+            -webkit-font-smoothing: antialiased; 
+            overflow-wrap: break-word; /* Prevents long emails/words from blowing out screen */
+        }
+        
+        img, video { max-width: 100%; height: auto; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 5%; width: 100%; }
+        a { text-decoration: none; color: inherit; }
+
+        /* 🔝 NAVIGATION BAR */
+        header { position: fixed; top: 0; left: 0; width: 100%; background-color: transparent; z-index: 2000; transition: background-color 0.3s ease, box-shadow 0.3s ease, padding 0.3s ease; will-change: background-color; }
+        header.scrolled { background-color: rgba(244, 241, 234, 0.95); backdrop-filter: blur(10px); box-shadow: 0 4px 20px rgba(0,0,0,0.04); padding: 5px 0; }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; height: 80px; }
+        .logo-box { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-serif); font-weight: 700; font-size: clamp(1.2rem, 4vw, 1.4rem); color: var(--white); mix-blend-mode: difference; z-index: 2001; }
+        
+        .nav-links { display: flex; gap: 2rem; background: rgba(255, 255, 255, 0.6); padding: 0.6rem 2rem; border-radius: 30px; backdrop-filter: blur(5px); transition: var(--transition); }
+        .nav-item { font-size: 0.9rem; font-weight: 600; position: relative; padding: 0.2rem 0; cursor: pointer; color: var(--text-main); }
+        .nav-item::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 2px; background-color: var(--text-main); transition: var(--transition); transform: translateX(-50%); }
+        .nav-item.active::after, .nav-item:hover::after { width: 100%; }
+        
+        .nav-actions { display: flex; align-items: center; gap: 1.2rem; z-index: 2001; }
+        .nav-icon { color: var(--white); mix-blend-mode: difference; cursor: pointer; transition: var(--transition); display: flex; align-items: center; }
+        .nav-icon:hover { transform: translateY(-2px); opacity: 0.8; }
+        .btn-nav { background-color: var(--dark-chocolate); color: var(--white); padding: 0.7rem 1.5rem; border-radius: 25px; font-size: 0.85rem; font-weight: 600; transition: var(--transition); cursor: pointer; border: none; font-family: var(--font-sans); }
+        .btn-nav:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(30, 22, 17, 0.2); }
+        .hamburger { display: none; cursor: pointer; color: var(--white); mix-blend-mode: difference; transition: var(--transition); z-index: 2002; }
+
+        /* AUTH & DB MODALS */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(24, 19, 17, 0.6); backdrop-filter: blur(8px); z-index: 3000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: var(--transition); }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        
+        .modal-box { 
+            background: var(--bg-cream); width: 90%; max-width: 420px; border-radius: 24px; padding: 2.5rem; 
+            position: relative; transform: translateY(20px); transition: var(--transition); display: none; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2); max-height: 85vh; 
+            overflow-y: auto; 
+            -ms-overflow-style: none;  
+            scrollbar-width: none;  
+            -webkit-overflow-scrolling: touch; 
+        }
+        .modal-box::-webkit-scrollbar { display: none; }
+
+        .modal-box.active { display: block; transform: translateY(0); animation: slideUp 0.4s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .modal-close { position: absolute; top: 20px; right: 25px; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); transition: var(--transition); display: flex; justify-content: center; align-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,0.05); }
+        .modal-close:hover { color: var(--dark-chocolate); background: rgba(0,0,0,0.1); transform: rotate(90deg); }
+        .modal-title { font-family: var(--font-serif); font-size: clamp(1.5rem, 5vw, 2rem); color: var(--dark-chocolate); margin-bottom: 0.5rem; text-align: center; }
+        .modal-subtitle { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+        
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--dark-chocolate); }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.8rem 1rem; border-radius: 12px; border: 1px solid #d4c8b8; background: var(--white); font-family: var(--font-sans); font-size: 0.9rem; outline: none; transition: var(--transition); }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .form-group input[type="file"] { padding: 0.6rem; background: transparent; border: 1px dashed var(--dark-chocolate); cursor: pointer; text-align: center; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--dark-chocolate); box-shadow: 0 0 0 4px rgba(24, 19, 17, 0.1); }
+        
+        .btn-full { width: 100%; background: var(--dark-chocolate); color: var(--white); border: none; padding: 0.9rem; border-radius: 12px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: var(--transition); margin-top: 0.5rem; font-family: var(--font-sans); display: flex; justify-content: center; align-items: center; gap: 0.5rem;}
+        .btn-full:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(30, 22, 17, 0.2); }
+        
+        .star-rating-input { display: flex; flex-direction: row-reverse; justify-content: center; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .star-rating-input input { display: none; }
+        .star-rating-input label { font-size: 2.5rem; color: #ccc; cursor: pointer; transition: color 0.2s; }
+        .star-rating-input input:checked ~ label, .star-rating-input label:hover, .star-rating-input label:hover ~ label { color: var(--gold); }
+
+        /* USER PROFILE UI */
+        .profile-img-preview { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin: 0 auto 1rem; display: block; border: 2px solid var(--dark-chocolate); box-shadow: 0 5px 15px rgba(0,0,0,0.1);}
+        .user-status { display: none; font-size: 0.9rem; font-weight: 600; color: var(--white); mix-blend-mode: difference; align-items: center; gap: 0.5rem; cursor: pointer; transition: var(--transition); background: rgba(255,255,255,0.1); padding: 0.4rem 0.8rem; border-radius: 20px;}
+        .user-status:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+        .user-status img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+
+        /* DB DASHBOARD MODAL */
+        .db-modal { max-width: 800px; width: 95%; background: #F4F1EA; padding: 2rem;}
+        .charts-container { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+        .chart-box { background: var(--white); padding: 1.5rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); position: relative; width: 100%; overflow: hidden;}
+        
+        .db-table-wrapper { overflow-x: auto; background: var(--white); border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .db-table { width: 100%; border-collapse: collapse; text-align: left; min-width: 600px; }
+        .db-table th { background: var(--dark-chocolate); color: var(--white); padding: 1rem; font-size: 0.9rem; white-space: nowrap; }
+        .db-table td { padding: 1rem; border-bottom: 1px solid #eee; font-size: 0.9rem; color: var(--text-main); }
+
+        /* TOAST NOTIFICATION FOR OTP */
+        #toast { visibility: hidden; min-width: 250px; background-color: var(--dark-chocolate); color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 4000; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 1rem; box-shadow: 0 5px 15px rgba(0,0,0,0.3); opacity: 0; transition: opacity 0.5s, bottom 0.5s; font-weight: bold;}
+        #toast.show { visibility: visible; opacity: 1; bottom: 50px; }
+
+        /* HERO & PAGE SECTIONS */
+        /* min-height 100dvh ensures mobile browser address bars don't clip the bottom */
+        .page-section { min-height: 100vh; min-height: 100dvh; padding-top: 100px; padding-bottom: 4rem; display: flex; align-items: center; width: 100%; overflow: hidden; position: relative; }
+        #home { padding-top: 0; padding-bottom: 0; position: relative; background: var(--bg-cream); }
+        
+        .hero-split { display: flex; width: 100%; min-height: 100vh; min-height: 100dvh; position: relative; background-color: var(--dark-chocolate); flex-wrap: wrap; overflow: hidden; }
+        .hero-left { background-color: var(--dark-chocolate); color: var(--white); display: flex; flex-direction: column; justify-content: center; padding: 0 4rem 0 6rem; position: relative; z-index: 10; width: 50%; }
+        /* Lowered the clamp bound from 2.8rem to 2.2rem to fix mobile title blowout */
+        .hero-left h1 { font-family: var(--font-serif); font-size: clamp(2.2rem, 8vw, 4.8rem); line-height: 1.1; margin-bottom: 1.5rem; }
+        .hero-left p { color: #CDC6C0; font-size: clamp(1rem, 2vw, 1.1rem); margin-bottom: 2rem; max-width: 380px; font-weight: 300; }
+        
+        /* 🔥 STRAIGHT FLOATING VIDEO FRAME FOR HERO */
+        .hero-right { width: 50%; display: flex; justify-content: center; align-items: center; position: relative; background-color: var(--dark-chocolate); z-index: 10; padding: 2rem; }
+        .hero-video-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 360px;
+            aspect-ratio: 9/16;
+            border-radius: 36px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            border: 6px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .hero-video-wrapper:hover {
+            transform: scale(1.02);
+            border-color: var(--gold);
+            box-shadow: 0 35px 70px rgba(212, 175, 55, 0.2);
+        }
+        .hero-video-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .hero-glow { position: absolute; width: 120%; height: 120%; background: radial-gradient(circle, rgba(214,175,55,0.08) 0%, transparent 60%); z-index: 1; pointer-events: none; }
+
+        /* SPOTLIGHT DRINKS SCROLLING MARQUEE */
+        .spotlight-section { padding: 4rem 0; background-color: var(--white); text-align: center; overflow: hidden; width: 100%; position: relative; }
+        /* Adjusted Title Size for ultimate portability */
+        .spotlight-section h2 { font-family: var(--font-serif); font-size: clamp(1.8rem, 6vw, 3rem); color: var(--dark-chocolate); margin-bottom: 2rem; }
+        
+        .spotlight-marquee-wrapper { width: 100%; overflow: visible; position: relative; padding: 2.5rem 0; } 
+        .spotlight-track { display: flex; align-items: center; gap: 1.5rem; width: max-content; animation: scrollDrinks 25s linear infinite; } 
+        .spotlight-track:hover { animation-play-state: paused; }
+        
+        @keyframes scrollDrinks {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(-50% - 0.75rem)); } 
+        }
+
+        .spotlight-item { width: clamp(160px, 40vw, 200px); flex-shrink: 0; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.1); border: 2px solid transparent; transition: var(--transition); }
+        .spotlight-item:hover { transform: scale(1.05); border-color: var(--gold); }
+        .spotlight-item video { width: 100%; display: block; object-fit: cover; aspect-ratio: 9/16; }
+
+        /* MENU HUB */
+        #menu-hub { background-color: #EAE5DC; padding: clamp(4rem, 8vw, 6rem) 0; }
+        .hub-split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; margin-bottom: 4rem; }
+        .hub-left h2 { font-family: var(--font-serif); font-size: clamp(1.8rem, 6vw, 3rem); color: var(--dark-chocolate); margin-bottom: 2rem; }
+        .router-cards { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .route-card { background: #E4DEC3; padding: 1.2rem; border-radius: 24px; flex: 1; min-width: 130px; text-align: center; cursor: pointer; transition: var(--transition); border: 2px solid transparent; }
+        .route-card:hover { transform: translateY(-5px); background: var(--white); }
+        .route-card.active { background: var(--white); border-color: var(--dark-chocolate); box-shadow: 0 15px 30px rgba(0,0,0,0.05); }
+        .route-card .icon { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+        .route-card span { font-weight: 600; font-size: 0.95rem; color: var(--dark-chocolate); }
+        .hub-right { background: rgba(255,255,255,0.3); padding: clamp(2rem, 4vw, 3rem); border-radius: 32px; }
+        .hub-right h3 { font-family: var(--font-serif); font-size: clamp(1.5rem, 5vw, 2rem); margin-bottom: 1rem; }
+        .hub-right p { color: var(--text-muted); font-size: 1.05rem; }
+        
+        .menu-module { display: none; }
+        .menu-module.active-module { display: block; animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* DESSERTS & COFFEE */
+        .dessert-container { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(2rem, 4vw, 4rem); background: #E4DEC3; border-radius: 40px; padding: clamp(1.5rem, 5vw, 4rem); box-shadow: 0 30px 60px rgba(0,0,0,0.02); }
+        .display-stage { display: flex; flex-direction: column; }
+        .stage-window { width: 100%; aspect-ratio: 16/10; border-radius: 24px; overflow: hidden; margin-bottom: 1.5rem; background: #ccc; }
+        .stage-window img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s ease; }
+        .stage-title { font-family: var(--font-serif); font-size: clamp(1.6rem, 6vw, 2.8rem); margin-bottom: 0.5rem; }
+        .stage-desc { color: var(--text-muted); margin-bottom: 1.5rem; min-height: 70px; }
+        .stage-price { font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;}
+        .stage-price span { background: var(--white); padding: 0.3rem 1rem; border-radius: 10px; font-size: 1.2rem; }
+        .thumb-controls { display: flex; flex-direction: column; justify-content: center; }
+        .thumb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; }
+        .thumb-item { background: rgba(255, 255, 255, 0.4); border: 2px solid transparent; padding: 0.8rem; border-radius: 20px; display: flex; align-items: center; gap: 1rem; cursor: pointer; transition: var(--transition); }
+        .thumb-item:hover { background: var(--white); }
+        .thumb-item.active { background: var(--white); border-color: var(--dark-chocolate); box-shadow: 0 10px 25px rgba(0,0,0,0.04); }
+        .thumb-item img { width: 50px; height: 50px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+        .thumb-item span { font-weight: 600; font-size: 0.9rem; line-height: 1.2; }
+
+        .coffee-container { background: #E4DEC3; border-radius: 40px; padding: clamp(1.5rem, 5vw, 4rem); position: relative; }
+        .carousel-track-wrapper { overflow: hidden; width: 100%; }
+        .carousel-track { display: flex; transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1); gap: 2rem; will-change: transform;}
+        .carousel-card { flex: 0 0 calc(33.333% - 1.33rem); background: rgba(255,255,255,0.4); border-radius: 28px; padding: 1.5rem; text-align: center; transition: var(--transition); }
+        .carousel-card:hover { background: var(--white); transform: translateY(-5px); }
+        .card-art-frame { width: 100%; aspect-ratio: 1/1; border-radius: 20px; overflow: hidden; margin-bottom: 1.5rem; background: #ddd; }
+        .card-art-frame img { width: 100%; height: 100%; object-fit: cover; }
+        .card-title { font-family: var(--font-serif); font-size: 1.4rem; margin-bottom: 0.5rem; }
+        
+        /* 🔥 INCREASED HEIGHT TO 75px HERE 🔥 */
+        .card-desc { 
+            font-size: 0.9rem; 
+            color: var(--text-muted); 
+            margin-bottom: 1rem; 
+            height: 75px; 
+            overflow: hidden; 
+        }
+        
+        .card-price { font-weight: 700; font-size: 1.2rem; color: var(--dark-chocolate); }
+        .carousel-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; background: var(--dark-chocolate); color: var(--white); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.5rem; z-index: 10; transition: var(--transition); border: none; outline: none; }
+        .carousel-btn:active { transform: translateY(-50%) scale(0.9); }
+        .carousel-btn:hover { background: var(--text-muted); }
+        .btn-left { left: 1rem; } .btn-right { right: 1rem; }
+
+        /* 📈 STATS & ABOUT */
+        .stats-section { background-color: var(--dark-chocolate); color: var(--white); padding: 5rem 0; text-align: center; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+        .stat-item h3 { font-family: var(--font-serif); font-size: clamp(2.5rem, 6vw, 3.5rem); color: #CDC6C0; margin-bottom: 0.5rem; display: flex; justify-content: center; align-items: center;}
+        .stat-item p { font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: #A89F95; }
+        
+        #about { background: #F4F1EA; padding: clamp(4rem, 8vw, 6rem) 0; }
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem, 6vw, 5rem); align-items: center; }
+        .about-img { border-radius: 30px; overflow: hidden; aspect-ratio: 1/1; }
+        .about-img img { width: 100%; height: 100%; object-fit: cover; }
+        .about-text h2 { font-family: var(--font-serif); font-size: clamp(1.8rem, 6vw, 3.5rem); margin-bottom: 1.5rem; color: var(--dark-chocolate); }
+        .owner-profile { display: flex; align-items: center; gap: 1.5rem; margin-top: 2.5rem; padding-top: 2.5rem; border-top: 1px solid #E8DED2; }
+        .owner-img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; box-shadow: 0 5px 15px rgba(0,0,0,0.1); flex-shrink: 0;}
+        .owner-info h4 { font-family: var(--font-serif); font-size: 1.6rem; color: var(--dark-chocolate); margin-bottom: 0.2rem; }
+        .owner-info .role { font-size: 0.8rem; color: var(--text-muted); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0.5rem; display: block; }
+        .owner-info .quote { font-style: italic; font-size: 1rem; color: var(--text-muted); }
+
+        /* ⭐ CUSTOMER REVIEWS (SLIDER) */
+        #reviews { background-color: var(--bg-cream); padding: clamp(4rem, 8vw, 6rem) 0; overflow: hidden; }
+        .reviews-header { text-align: center; margin-bottom: 4rem; }
+        .reviews-header h2 { font-family: var(--font-serif); font-size: clamp(1.8rem, 6vw, 3.5rem); color: var(--dark-chocolate); margin-bottom: 1rem; }
+        
+        .review-slider-wrapper { width: 100%; overflow: hidden; position: relative; margin-bottom: 3.5rem; }
+        .review-track { display: flex; gap: 2rem; width: max-content; animation: scrollReviews 30s linear infinite; will-change: transform;}
+        .review-track:hover { animation-play-state: paused; }
+        @keyframes scrollReviews { 0% { transform: translateX(0); } 100% { transform: translateX(calc(-50% - 1rem)); } }
+        
+        /* Dynamic scalable width for review cards */
+        .review-card { background: var(--white); padding: 2.5rem; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); width: clamp(280px, 85vw, 400px); flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition);}
+        .review-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,0,0,0.06); }
+        .stars { color: var(--gold); font-size: 1.3rem; margin-bottom: 1rem; letter-spacing: 2px;}
+        .review-text { font-size: 1.05rem; color: var(--text-muted); font-style: italic; margin-bottom: 1.5rem; line-height: 1.6; }
+        .reviewer { display: flex; align-items: center; gap: 1rem; }
+        .reviewer-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; background: #e0d8cc; }
+        .reviewer-info h4 { font-size: 1rem; color: var(--dark-chocolate); margin-bottom: 0.1rem;}
+        .reviewer-info span { font-size: 0.85rem; color: #A89F95; }
+        .leave-review-container { text-align: center; }
+
+        /* 📄 CONTACT & MAP */
+        #contact { background-color: #EAE5DC; padding: clamp(4rem, 8vw, 6rem) 0; overflow: hidden; }
+        .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem, 6vw, 5rem); align-items: center; }
+        .contact-info h2 { font-family: var(--font-serif); font-size: clamp(1.8rem, 6vw, 3.5rem); color: var(--dark-chocolate); margin-bottom: 1.5rem; }
+        .contact-list { list-style: none; display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1.5rem;}
+        .contact-list li { display: flex; align-items: center; gap: 1rem; font-size: 1.1rem; font-weight: 500; }
+        .map-container { width: 100%; height: 400px; border-radius: 30px; overflow: hidden; box-shadow: 0 15px 30px rgba(0,0,0,0.05); border: 4px solid var(--white); }
+        .map-container iframe { width: 100%; height: 100%; border: none; }
+
+        footer { background-color: var(--dark-chocolate); color: #CDC6C0; padding: 3rem 0; font-size: 0.95rem; }
+        .footer-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
+        .social-links { display: flex; gap: 1.2rem; align-items: center; }
+        .social-icon { color: #CDC6C0; transition: var(--transition); display: flex; align-items: center; justify-content: center;}
+        .social-icon:hover { color: var(--gold); transform: translateY(-3px); }
+
+        /* 📱 EXTREMELY PORTABLE TABLET / RESPONSIVE STYLING */
+        @media (max-width: 1024px) {
+            .hero-left, .hero-right { width: 100%; height: auto; }
+            .hero-split { flex-direction: column; min-height: 100vh;}
+            .hero-left { padding: 120px 2rem 2rem 2rem; text-align: center; align-items: center; }
+            .hero-right { padding: 1rem 2rem 4rem 2rem; }
+            .hero-video-wrapper { max-width: 320px; }
+            
+            .dessert-container, .hub-split, .about-grid, .contact-grid { grid-template-columns: 1fr; }
+            .carousel-card { flex: 0 0 calc(50% - 1rem); }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+        
+        /* 📱 EXTREMELY PORTABLE MOBILE STYLING */
+        @media (max-width: 768px) {
+            .hamburger { display: block; }
+            .nav-links { position: fixed; top: 0; right: -100%; width: 75%; height: 100vh; background: #F4F1EA; flex-direction: column; padding-top: 100px; box-shadow: -5px 0 15px rgba(0,0,0,0.1); transition: right 0.4s ease; text-align: center; z-index: 1000;}
+            .nav-links.active { right: 0; }
+            .nav-item { font-size: 1.2rem; padding: 1rem 0; color: var(--dark-chocolate); }
+            .nav-item::after { background-color: var(--dark-chocolate); }
+            .btn-nav { display: none; }
+            .nav-actions { gap: 1rem; z-index: 1001; }
+            
+            .hero-left { padding: 100px 1.5rem 1.5rem 1.5rem; }
+            .hero-right { padding: 1.5rem 1.5rem 3.5rem 1.5rem; }
+            .hero-video-wrapper { max-width: 260px; border-width: 4px; }
+            
+            .modal-box { width: 95%; padding: 1.5rem; }
+            .modal-title { font-size: 1.6rem; }
+            .charts-container { grid-template-columns: 1fr; gap: 1.5rem; }
+
+            .hub-split { gap: 2rem; }
+            .hub-left h2 { text-align: center; }
+            .router-cards { flex-direction: row; justify-content: space-between; gap: 0.8rem; }
+            .route-card { padding: 1rem 0.5rem; min-width: 0; } 
+            .route-card .icon { font-size: 1.5rem; }
+            
+            /* INCREASED Spotlight padding specifically for mobile to prevent all cutting */
+            .spotlight-marquee-wrapper { padding: 3rem 0; overflow: visible; }
+            
+            .thumb-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+            
+            .carousel-track-wrapper { overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 1rem; }
+            .carousel-track-wrapper::-webkit-scrollbar { display: none; }
+            .carousel-card { flex: 0 0 85%; scroll-snap-align: center; min-width: auto; }
+            .carousel-btn { display: none; }
+            
+            .stats-grid { gap: 1rem; }
+            .review-card { padding: 1.5rem; }
+            .owner-profile { flex-direction: column; text-align: center; }
+            .map-container { height: 300px; border-radius: 20px; }
+            .footer-content { flex-direction: column; text-align: center; justify-content: center; }
+        }
+        
+        /* Smallest mobile screens (iPhone SE, etc) */
+        @media (max-width: 380px) {
+            .hero-video-wrapper { max-width: 100%; border-width: 3px;}
+            .thumb-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; gap: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast"></div>
+
+    <div class="modal-overlay" id="authOverlay">
+        
+        <div class="modal-box" id="loginModal">
+            <div class="modal-close" onclick="closeAuthModals()">✕</div>
+            <h2 class="modal-title">Welcome Back</h2>
+            <p class="modal-subtitle">Log in to leave a review.</p>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Owner bypasses password">
+                </div>
+                <button type="submit" class="btn-full">Sign In</button>
+            </form>
+            
+            <div class="modal-footer">
+                Don't have an account? <a onclick="switchModal('loginModal', 'signupModal')">Sign Up</a>
+            </div>
+        </div>
+
+        <div class="modal-box" id="signupModal">
+            <div class="modal-close" onclick="closeAuthModals()">✕</div>
+            <h2 class="modal-title">Create Account</h2>
+            <p class="modal-subtitle">Join us to share your experience.</p>
+            
+            <form id="signupForm" onsubmit="handleSignup(event)">
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <input type="text" id="regName" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="regAge">Age</label>
+                    <input type="number" id="regAge" required placeholder="25" min="13">
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email Address (Gmail Required for OTP)</label>
+                    <input type="email" id="regEmail" required placeholder="johndoe@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Create Password</label>
+                    <input type="password" id="regPassword" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn-full" id="sendOtpBtn">Create Account & Send OTP</button>
+            </form>
+            <div class="modal-footer">
+                Already have an account? <a onclick="switchModal('signupModal', 'loginModal')">Log In</a>
+            </div>
+        </div>
+
+        <div class="modal-box" id="otpModal">
+            <div class="modal-close" onclick="closeAuthModals()">✕</div>
+            <h2 class="modal-title">Verify Email</h2>
+            <p class="modal-subtitle">We sent a 4-digit code to your email.</p>
+            
+            <form id="otpForm" onsubmit="handleOTP(event)">
+                <div class="form-group">
+                    <label for="otpCode">Enter OTP Code</label>
+                    <input type="text" id="otpCode" required placeholder="1234" maxlength="4" style="text-align: center; font-size: 1.5rem; letter-spacing: 5px;">
+                </div>
+                <button type="submit" class="btn-full">Verify & Continue</button>
+            </form>
+        </div>
+
+        <div class="modal-box" id="profileSetupModal">
+            <h2 class="modal-title">Account Verified!</h2>
+            <p class="modal-subtitle">Let's set up your profile picture.</p>
+            
+            <form id="profileSetupForm" onsubmit="completeProfileSetup(event)">
+                <div class="form-group">
+                    <label for="regAvatar">Profile Picture (Optional)</label>
+                    <input type="file" id="regAvatar" accept="image/*"> 
+                </div>
+                <button type="submit" class="btn-full">Complete Setup</button>
+            </form>
+            <div class="modal-footer">
+                <a onclick="completeProfileSetup(event, true)">Skip for now</a>
+            </div>
+        </div>
+
+        <div class="modal-box" id="userProfileModal" style="text-align:center;">
+            <div class="modal-close" onclick="closeAuthModals()">✕</div>
+            <h2 class="modal-title">Your Profile</h2>
+            <img src="" id="profileAvatar" class="profile-img-preview" alt="User Avatar">
+            <h3 id="profileName" style="color: var(--dark-chocolate); margin-bottom: 5px; font-family: var(--font-serif); font-size: 1.8rem;"></h3>
+            <p id="profileEmail" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;"></p>
+            
+            <button onclick="handleLogout()" class="btn-full btn-danger">Log Out</button>
+        </div>
+
+        <div class="modal-box" id="writeReviewModal">
+            <div class="modal-close" onclick="closeAuthModals()">✕</div>
+            <h2 class="modal-title">Rate Your Experience</h2>
+            <p class="modal-subtitle">Let the community know what you think!</p>
+            
+            <form onsubmit="submitReview(event)">
+                <div class="star-rating-input">
+                    <input type="radio" id="star5" name="rating" value="5"><label for="star5">★</label>
+                    <input type="radio" id="star4" name="rating" value="4"><label for="star4">★</label>
+                    <input type="radio" id="star3" name="rating" value="3"><label for="star3">★</label>
+                    <input type="radio" id="star2" name="rating" value="2"><label for="star2">★</label>
+                    <input type="radio" id="star1" name="rating" value="1"><label for="star1">★</label>
+                </div>
+                <div class="form-group">
+                    <label for="reviewText">Your Review</label>
+                    <textarea id="reviewText" required placeholder="What did you love about Innings Restro & Cafe?"></textarea>
+                </div>
+                <button type="submit" class="btn-full">Publish Review</button>
+            </form>
+        </div>
+
+        <div class="modal-box db-modal" id="adminModal">
+            <div class="modal-close" onclick="closeAuthModals()">✕</div>
+            <h2 class="modal-title">Owner Database Dashboard</h2>
+            <p class="modal-subtitle" style="color: green; font-weight: bold;">Logged in as: utkarshchaudhary351@gamil.com</p>
+            
+            <div class="charts-container">
+                <div class="chart-box">
+                    <h4>User Age Demographics</h4>
+                    <canvas id="ageChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h4>User Registrations Over Time</h4>
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                <h4 style="font-family: var(--font-serif); color: var(--dark-chocolate); margin:0;">Registered Users List</h4>
+                <button onclick="downloadPDF()" style="background:var(--dark-chocolate); color:var(--white); padding: 0.5rem 1rem; border-radius:8px; border:none; cursor:pointer; font-weight:bold;">📄 Download as PDF</button>
+            </div>
+            
+            <div class="db-table-wrapper">
+                <table class="db-table" id="ownerUsersTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Email</th>
+                            <th>Date Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dbTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <header id="header">
+        <div class="container nav-container">
+            <a href="#home" class="logo-box">Innings Restro & Cafe</a>
+            <nav class="nav-links">
+                <a href="#home" class="nav-item active" onclick="closeMenu()">Home</a>
+                <a href="#menu-hub" class="nav-item" onclick="closeMenu()">Menu</a>
+                <a href="#about" class="nav-item" onclick="closeMenu()">About</a>
+                <a href="#reviews" class="nav-item" onclick="closeMenu()">Reviews</a> 
+                <a href="#contact" class="nav-item" onclick="closeMenu()">Contact</a> 
+            </nav>
+            
+            <div class="nav-actions">
+                <div class="nav-icon" onclick="alert('Search feature coming soon!')">
+                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </div>
+                
+                <div class="nav-icon" id="headerProfileIcon" onclick="openAuthModal('loginModal')">
+                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
+
+                <div class="user-status" id="loggedInBadge" onclick="openAuthModal('userProfileModal')">
+                    <img src="" id="badgeAvatar" alt="User">
+                    <span id="badgeName"></span>
+                </div>
+                
+                <button class="btn-nav" onclick="document.getElementById('contact').scrollIntoView();">GET IN TOUCH</button>
+                
+                <div class="hamburger" onclick="toggleMenu()">
+                    <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="home" class="page-section">
+        <div class="hero-split">
+            <div class="hero-left">
+                <h1>Sip.<br>Chill.<br>Repeat.</h1>
+                <p>Baked with love, served with warmth. Experience coffee the way it's meant to be.</p>
+            </div>
+            
+            <div class="hero-right">
+                <div class="hero-glow"></div>
+                <div class="hero-video-wrapper">
+                    <video autoplay muted loop playsinline preload="auto">
+                        <source src="Video-673.mp4" type="video/mp4">
+                        Your browser does not support HTML5 video.
+                    </video>
+                </div>
+            </div>
+            
+        </div>
+    </section>
+
+    <section id="featured-videos" class="spotlight-section">
+        <div class="container" style="max-width: 100%; padding: 0;">
+            <h2>Spotlight Drinks</h2>
+            
+            <div class="spotlight-marquee-wrapper">
+                <div class="spotlight-track">
+                    <div class="spotlight-item">
+                        <video autoplay loop muted playsinline><source src="Video-147.mp4" type="video/mp4"></video>
+                    </div>
+                    <div class="spotlight-item">
+                        <video autoplay loop muted playsinline><source src="Video-62.mp4" type="video/mp4"></video>
+                    </div>
+                    <div class="spotlight-item">
+                        <video autoplay loop muted playsinline><source src="Video-112.mp4" type="video/mp4"></video>
+                    </div>
+                    <div class="spotlight-item">
+                        <video autoplay loop muted playsinline><source src="Video-695.mp4" type="video/mp4"></video>
+                    </div>
+                    <div class="spotlight-item">
+                        <video autoplay loop muted playsinline><source src="Video-889.mp4" type="video/mp4"></video>
+                    </div>
+                    
+                    <div class="spotlight-item">
+                        <video autoplay loop muted playsinline><source src="Video-147.mp4" type="video/mp4"></video>
+                    </div>
+                    <div class="spotlight-item">
+                        <video autoplay loop muted playsinline><source src="Video-62.mp4" type="video/mp4"></video>
+                    </div>
+                    <div class="spotlight-item">
+                        <video autoplay loop muted playsinline><source src="Video-112.mp4" type="video/mp4"></video>
+                    </div>
+                    <div class="spotlight-item">
+                        <video autoplay loop muted playsinline><source src="Video-695.mp4" type="video/mp4"></video>
+                    </div>
+                    <div class="spotlight-item">
+                        <video autoplay loop muted playsinline><source src="Video-889.mp4" type="video/mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="menu-hub" class="page-section">
+        <div class="container">
+            <div class="hub-split">
+                <div class="hub-left">
+                    <h2>What Are You Craving For?</h2>
+                    <div class="router-cards">
+                        <div class="route-card active" id="routeDesserts" onclick="toggleModule('dessert')">
+                            <span class="icon">🍰</span><span>Desserts</span>
+                        </div>
+                        <div class="route-card" id="routeCoffee" onclick="toggleModule('coffee')">
+                            <span class="icon">☕</span><span>Coffee Drinks</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hub-right">
+                    <h3 class="hub-right h3">The Innings Story</h3>
+                    <p>This spot is a popular choice for a mix of fast-food cafe options and fuller restaurant meals, situated right in the Arya Nagar neighborhood.</p>
+                </div>
+            </div>
+
+            <div id="moduleDessert" class="menu-module active-module">
+                <div class="dessert-container">
+                    <div class="display-stage">
+                        <div class="stage-window">
+                            <img id="dessertImg" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=700" loading="lazy" alt="Dessert Display">
+                        </div>
+                        <h3 class="stage-title" id="dessertTitle">Pumpkin Spice</h3>
+                        <p class="stage-desc" id="dessertDesc">A cozy autumn classic made with velvety pumpkin puree, warm cinnamon, nutmeg, and baked to golden perfection.</p>
+                        <div class="stage-price">Price:<span id="dessertPrice">₹180 / slice</span></div>
+                    </div>
+
+                    <div class="thumb-controls">
+                        <div class="thumb-grid">
+                            <div class="thumb-item active" onclick="changeDessert(0, this)"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=150" loading="lazy" alt="Pumpkin Spice"><span>Pumpkin Spice</span></div>
+                            <div class="thumb-item" onclick="changeDessert(1, this)"><img src="https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&q=80&w=150" loading="lazy" alt="Lemon Tart"><span>Lemon Tart</span></div>
+                            <div class="thumb-item" onclick="changeDessert(2, this)"><img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&q=80&w=150" loading="lazy" alt="Truffle Cake"><span>Truffle Cake</span></div>
+                            <div class="thumb-item" onclick="changeDessert(3, this)"><img src="https://images.unsplash.com/photo-1528975604071-b4dc52a2d18c?auto=format&fit=crop&q=80&w=150" loading="lazy" alt="Crème Caramel"><span>Crème Caramel</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="moduleCoffee" class="menu-module">
+                <div class="coffee-container">
+                    <button class="carousel-btn btn-left" aria-label="Previous" onclick="slideCarousel(-1)">‹</button>
+                    <button class="carousel-btn btn-right" aria-label="Next" onclick="slideCarousel(1)">›</button>
+                    <div class="carousel-track-wrapper">
+                        <div class="carousel-track" id="coffeeTrack">
+                            <div class="carousel-card"><div class="card-art-frame"><img src="https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&q=80&w=400" loading="lazy" alt="Iced Matcha"></div><h4 class="card-title">Iced Matcha</h4><p class="card-desc">Refreshing premium green tea blend whisked smoothly over ice.</p><div class="card-price">₹180</div></div>
+                            <div class="carousel-card"><div class="card-art-frame"><img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&q=80&w=400" loading="lazy" alt="Hot Cocoa"></div><h4 class="card-title">Hot Cocoa</h4><p class="card-desc">Rich melted chocolate layers topped with heavy microfoam whipped cream.</p><div class="card-price">₹200</div></div>
+                            <div class="carousel-card"><div class="card-art-frame"><img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&q=80&w=400" loading="lazy" alt="Cappuccino"></div><h4 class="card-title">Cappuccino</h4><p class="card-desc">Classic espresso paired perfectly with velvety textures of steamed milk.</p><div class="card-price">₹220</div></div>
+                            <div class="carousel-card"><div class="card-art-frame"><img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&q=80&w=400" loading="lazy" alt="Caramel Frappe"></div><h4 class="card-title">Caramel Frappe</h4><p class="card-desc">Blended icy premium treat dripping with artisan golden caramel sauce.</p><div class="card-price">₹200</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-section" id="stats">
+        <div class="container">
+            <div class="stats-grid" id="counter-box">
+                <div class="stat-item"><h3><span class="counter" data-target="28500">0</span>+</h3><p>Total Visitors</p></div>
+                <div class="stat-item"><h3><span class="counter" data-target="150">0</span>+</h3><p>Daily Customers</p></div>
+                <div class="stat-item"><h3><span class="counter" data-target="12400">0</span>+</h3><p>Cups Brewed</p></div>
+                <div class="stat-item"><h3><span class="counter" data-target="4.9">0</span></h3><p>Star Rating</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="page-section">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-img">
+                    <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&q=80&w=800" loading="lazy" alt="Our Workspace">
+                </div>
+                <div class="about-text">
+                    <h2>The Cozy Space Architecture</h2>
+                    <p>Whether you're looking to unwind, complete projects, or simply catch up with close friends, our neighborhood café is designed with dedicated organic zones to help make your day run a little smoother.</p>
+                    <div class="owner-profile">
+                        <img src="download.jpeg" loading="lazy" alt="Elena Rossi - Cafe Owner" class="owner-img">
+                        <div class="owner-info">
+                            <h4>Elena Rossi</h4>
+                            <span class="role">Founder & Head Barista</span>
+                            <p class="quote">"My dream was to brew a space where every cup feels like a warm, welcoming hug."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="reviews" class="page-section">
+        <div class="container" style="max-width: 100%; overflow:hidden;">
+            <div class="reviews-header">
+                <h2>What Our Visitors Say</h2>
+                <p>Real stories from our lovely community.</p>
+            </div>
+            
+            <div class="review-slider-wrapper">
+                <div class="review-track" id="dynamicReviewTrack">
+                    </div>
+            </div>
+            
+            <div class="leave-review-container">
+                <button class="btn-nav" onclick="checkAuthForReview()">LEAVE A REVIEW</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="page-section">
+        <div class="container">
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <h2>Find Us Here</h2>
+                    <p>We'd love to see you! Drop by for a fresh cup of coffee, a warm smile, and an atmosphere that feels like home.</p>
+                    <ul class="contact-list">
+                        <li><span class="contact-icon">📍</span> Opposite Reliance Digital Store, Arya Nagar, Haridwar, Uttarakhand 249407</li>
+                        <li><span class="contact-icon">📞</span> +91 87917 87555</li>
+                        <li><span class="contact-icon">⏰</span> Mon - Sun: 12:00 PM - 11:30 PM</li>
+                    </ul>
+                    
+                    <div style="margin-top: 2rem;">
+                        <h4 style="font-family: var(--font-serif); color: var(--dark-chocolate); margin-bottom: 0.5rem; font-size: 1.2rem;">Service Options</h4>
+                        <p style="font-size: 1rem; color: var(--text-muted); display:flex; align-items:center; gap: 0.5rem; flex-wrap: wrap;">
+                            <span style="color:#2ca24c;">✔</span> Kerbside pickup  
+                            <span style="color:#2ca24c;">✔</span> No-contact delivery  
+                            <span style="color:#2ca24c;">✔</span> Delivery  
+                            <span style="color:#2ca24c;">✔</span> Takeaway  
+                            <span style="color:#2ca24c;">✔</span> Dine-in
+                        </p>
+                        
+                        <h4 style="font-family: var(--font-serif); color: var(--dark-chocolate); margin-bottom: 0.5rem; margin-top: 1.5rem; font-size: 1.2rem;">Parking Details</h4>
+                        <p style="font-size: 1rem; color: var(--text-muted); display:flex; align-items:center; gap: 0.5rem; flex-wrap: wrap;">
+                            <span style="color:#2ca24c;">✔</span> Free parking lot  
+                            <span style="color:#2ca24c;">✔</span> Plenty of parking
+                        </p>
+                    </div>
+                </div>
+                <div class="map-container">
+                    <iframe src="https://maps.google.com/maps?q=Innings+Restro+Cafe,+Arya+Nagar,+Haridwar&t=&z=15&ie=UTF8&iwloc=&output=embed" title="Cafe Location" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container footer-content">
+            <p>© 2026 Innings Restro & Cafe. Crafted with Love.</p>
+            <div class="social-links">
+                <a href="https://www.instagram.com/inningsrestrocafe/" target="_blank" class="social-icon" aria-label="Instagram">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                </a>
+                <a href="https://www.facebook.com/p/Innings-Restro-Cafe-61578780924782/" target="_blank" class="social-icon" aria-label="Facebook">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /* =========================================
+           1. INITIALIZE EMAILJS (FOR OTP SENDING)
+           ========================================= */
+        (function() {
+            try {
+                emailjs.init("YOUR_PUBLIC_KEY_HERE"); 
+            } catch (err) {
+                console.warn("EmailJS not initialized yet.");
+            }
+        })();
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 8000);
+        }
+
+        /* =========================================
+           2. DATABASE, IMAGE UPLOAD & AUTHENTICATION
+           ========================================= */
+        const OWNER_EMAIL1 = "utkarshchaudhary351@gmail.com"; 
+        const OWNER_EMAIL2 = "utkarshchaudhary351@gamil.com"; // To handle the requested typo
+        let currentUser = null;
+        let tempRegistrationData = null;
+        let expectedOTP = "";
+        let uploadedAvatarBase64 = null; 
+
+        document.getElementById('regAvatar').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    uploadedAvatarBase64 = evt.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        if(!localStorage.getItem('innings_users')) {
+            const mockUsers = [
+                { name: "Sarah Jenkins", age: 24, email: "sarah@gmail.com", dateJoined: "5/20/2026", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100" },
+                { name: "Marcus T.", age: 31, email: "marcus@gmail.com", dateJoined: "5/21/2026", avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=100" },
+                { name: "Emily Chen", age: 28, email: "emily@gmail.com", dateJoined: "5/25/2026", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100" }
+            ];
+            localStorage.setItem('innings_users', JSON.stringify(mockUsers));
+        }
+
+        if(!localStorage.getItem('innings_reviews')) {
+            const mockReviews = [
+                { name: "Sarah Jenkins", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100", text: "Absolutely love this place! The fast food options are great and the ambiance is perfect for a quick chill.", stars: 5 },
+                { name: "Marcus T.", avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=100", text: "The ambiance here is unmatched. It's cozy without feeling cramped. Highly recommend the fuller meals too!", stars: 5 },
+                { name: "Emily Chen", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100", text: "Such a hidden gem in Arya Nagar. It gets busy on Sundays, but it's totally worth the wait.", stars: 4 }
+            ];
+            localStorage.setItem('innings_reviews', JSON.stringify(mockReviews));
+        }
+
+        function getUsersDB() { return JSON.parse(localStorage.getItem('innings_users')) || []; }
+        function getReviewsDB() { return JSON.parse(localStorage.getItem('innings_reviews')) || []; }
+
+        function openAuthModal(modalId) {
+            document.getElementById('authOverlay').classList.add('active');
+            document.querySelectorAll('.modal-box').forEach(m => m.classList.remove('active'));
+            document.getElementById(modalId).classList.add('active');
+        }
+        function closeAuthModals() {
+            document.getElementById('authOverlay').classList.remove('active');
+            document.querySelectorAll('.modal-box').forEach(m => m.classList.remove('active'));
+        }
+        function switchModal(hideId, showId) {
+            document.getElementById(hideId).classList.remove('active');
+            document.getElementById(showId).classList.add('active');
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const btn = document.getElementById('sendOtpBtn');
+
+            tempRegistrationData = {
+                name: name,
+                age: document.getElementById('regAge').value,
+                email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPassword').value,
+                dateJoined: new Date().toLocaleDateString()
+            };
+            
+            expectedOTP = Math.floor(1000 + Math.random() * 9000).toString();
+
+            btn.innerText = "Sending...";
+            btn.disabled = true;
+
+            try {
+                emailjs.send("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", {
+                    to_email: tempRegistrationData.email,
+                    to_name: tempRegistrationData.name,
+                    otp_code: expectedOTP,
+                    reply_to: OWNER_EMAIL1
+                }).then(
+                    function(response) { 
+                        console.log("SUCCESS!", response.status, response.text); 
+                        btn.innerText = "Create Account & Send OTP";
+                        btn.disabled = false;
+                        switchModal('signupModal', 'otpModal');
+                        document.getElementById('otpCode').value = '';
+                        document.getElementById('otpCode').focus();
+                    },
+                    function(error) { 
+                        console.log("EmailJS not configured.", error);
+                        btn.innerText = "Create Account & Send OTP";
+                        btn.disabled = false;
+                        switchModal('signupModal', 'otpModal');
+                        document.getElementById('otpCode').value = '';
+                        document.getElementById('otpCode').focus();
+                        
+                        showToast(`Developer Mode: Your OTP is [ ${expectedOTP} ]`);
+                    }
+                );
+            } catch(e) {
+                switchModal('signupModal', 'otpModal');
+                document.getElementById('otpCode').value = '';
+                document.getElementById('otpCode').focus();
+                showToast(`Developer Mode: Your OTP is [ ${expectedOTP} ]`);
+            }
+        }
+
+        function handleOTP(e) {
+            e.preventDefault();
+            const inputOTP = document.getElementById('otpCode').value;
+            
+            if(inputOTP === expectedOTP) {
+                switchModal('otpModal', 'profileSetupModal');
+            } else {
+                alert("Incorrect OTP. Please try again.");
+            }
+        }
+
+        function completeProfileSetup(e, skip = false) {
+            if(e) e.preventDefault();
+            
+            let finalAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(tempRegistrationData.name)}&background=181311&color=fff`;
+            if(!skip && uploadedAvatarBase64) {
+                finalAvatar = uploadedAvatarBase64;
+            }
+            tempRegistrationData.avatar = finalAvatar;
+
+            const db = getUsersDB();
+            db.push(tempRegistrationData);
+            localStorage.setItem('innings_users', JSON.stringify(db));
+            
+            loginUser(tempRegistrationData);
+            closeAuthModals();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const pass = document.getElementById('loginPassword').value;
+
+            if (email === OWNER_EMAIL1 || email === OWNER_EMAIL2) {
+                openAdminDashboard();
+                return;
+            }
+
+            const db = getUsersDB();
+            const user = db.find(u => u.email === email && u.password === pass);
+            if (user) {
+                loginUser(user);
+                closeAuthModals();
+            } else {
+                alert("Invalid email or password. Please try again or Sign Up.");
+            }
+        }
+
+        function loginUser(userData) {
+            currentUser = userData;
+            
+            const badge = document.getElementById('loggedInBadge');
+            document.getElementById('badgeAvatar').src = userData.avatar;
+            document.getElementById('badgeName').innerText = "Hi, " + userData.name.split(' ')[0];
+            badge.style.display = "flex";
+            document.getElementById('headerProfileIcon').style.display = "none";
+            
+            document.getElementById('profileAvatar').src = userData.avatar;
+            document.getElementById('profileName').innerText = userData.name;
+            document.getElementById('profileEmail').innerText = userData.email;
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('loggedInBadge').style.display = "none";
+            document.getElementById('headerProfileIcon').style.display = "flex";
+            closeAuthModals();
+        }
+
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.text("Innings Restro & Cafe - Registered Users", 14, 20);
+            
+            doc.autoTable({
+                html: '#ownerUsersTable',
+                startY: 30,
+                theme: 'grid',
+                headStyles: { fillColor: [24, 19, 17] } 
+            });
+            
+            doc.save("InningsRestroCafe_Users.pdf");
+        }
+
+        let ageChartInstance = null;
+        let growthChartInstance = null;
+
+        function openAdminDashboard() {
+            document.getElementById('loginForm').reset();
+            switchModal('loginModal', 'adminModal');
+            
+            const db = getUsersDB();
+            const tbody = document.getElementById('dbTableBody');
+            
+            if (db.length === 0) {
+                tbody.innerHTML = "<tr><td colspan='4' style='text-align:center'>No users registered yet.</td></tr>";
+            } else {
+                tbody.innerHTML = "";
+                db.forEach(user => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${user.name}</td>
+                            <td>${user.age}</td>
+                            <td>${user.email}</td>
+                            <td>${user.dateJoined || 'N/A'}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            if (typeof Chart !== 'undefined') {
+                renderCharts(db);
+            } else {
+                setTimeout(() => renderCharts(db), 500); 
+            }
+        }
+
+        function renderCharts(users) {
+            let ages = { '13-18': 0, '19-25': 0, '26-35': 0, '36+': 0 };
+            
+            let growth = { 'Week 1': 12, 'Week 2': 19, 'Week 3': 34, 'Week 4': users.length + 34 };
+
+            users.forEach(u => {
+                let a = parseInt(u.age);
+                if(a <= 18) ages['13-18']++;
+                else if(a <= 25) ages['19-25']++;
+                else if(a <= 35) ages['26-35']++;
+                else ages['36+']++;
+            });
+
+            if(ageChartInstance) ageChartInstance.destroy();
+            if(growthChartInstance) growthChartInstance.destroy();
+
+            const ctxAge = document.getElementById('ageChart').getContext('2d');
+            ageChartInstance = new Chart(ctxAge, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(ages),
+                    datasets: [{ data: Object.values(ages), backgroundColor: ['#181311', '#D4AF37', '#EADDCB', '#665D55'], borderWidth: 0 }]
+                }
+            });
+
+            const ctxGrowth = document.getElementById('growthChart').getContext('2d');
+            growthChartInstance = new Chart(ctxGrowth, {
+                type: 'line',
+                data: {
+                    labels: Object.keys(growth),
+                    datasets: [{
+                        label: 'Registrations',
+                        data: Object.values(growth),
+                        borderColor: '#D4AF37',
+                        backgroundColor: 'rgba(212, 175, 55, 0.2)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                }
+            });
+        }
+
+        function checkAuthForReview() {
+            if (currentUser) {
+                openAuthModal('writeReviewModal');
+            } else {
+                alert("Please log in or create an account to leave a review.");
+                openAuthModal('loginModal');
+            }
+        }
+
+        function submitReview(e) {
+            e.preventDefault();
+            const rating = document.querySelector('input[name="rating"]:checked');
+            if(!rating) { alert("Please select a star rating!"); return; }
+            
+            const reviewText = document.getElementById('reviewText').value;
+            const newReview = {
+                name: currentUser.name,
+                avatar: currentUser.avatar,
+                text: reviewText,
+                stars: parseInt(rating.value)
+            };
+
+            const reviewsDB = getReviewsDB();
+            reviewsDB.unshift(newReview); 
+            localStorage.setItem('innings_reviews', JSON.stringify(reviewsDB));
+            
+            renderReviews();
+            closeAuthModals();
+            document.getElementById('reviews').scrollIntoView({behavior: 'smooth'});
+            document.getElementById('reviewText').value = '';
+        }
+
+        function renderReviews() {
+            const track = document.getElementById('dynamicReviewTrack');
+            const reviews = getReviewsDB();
+            let html = '';
+
+            reviews.forEach(r => {
+                let starsHTML = '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars);
+                html += `
+                <div class="review-card">
+                    <div>
+                        <div class="stars">${starsHTML}</div>
+                        <p class="review-text">"${r.text}"</p>
+                    </div>
+                    <div class="reviewer">
+                        <img src="${r.avatar}" class="reviewer-avatar" alt="${r.name}" loading="lazy">
+                        <div class="reviewer-info">
+                            <h4>${r.name}</h4>
+                            <span>Verified Customer</span>
+                        </div>
+                    </div>
+                </div>`;
+            });
+
+            track.innerHTML = html + html;
+        }
+        renderReviews();
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const video = document.getElementById('heroVideo');
+            if(video) {
+                const playPromise = video.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(error => { console.log("Autoplay prevented:", error); });
+                }
+                video.addEventListener('canplay', () => video.classList.add('video-ready'));
+                if (video.readyState >= 3) video.classList.add('video-ready');
+            }
+        });
+
+        function toggleMenu() { document.querySelector('.nav-links').classList.toggle('active'); }
+        function closeMenu() { document.querySelector('.nav-links').classList.remove('active'); }
+
+        const dessertDisplayData = [
+            { title: "Pumpkin Spice", desc: "A cozy autumn classic made with velvety pumpkin puree.", price: "₹180 / slice", img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=700" },
+            { title: "Lemon Tart", desc: "Zesty dessert with a buttery, crispy crust filled with smooth curd.", price: "₹150 / slice", img: "https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&q=80&w=700" },
+            { title: "Truffle Cake", desc: "Indulgent layered delight with layers of rich velvet dark chocolate.", price: "₹220 / slice", img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&q=80&w=700" },
+            { title: "Crème Caramel", desc: "Silky, melt-in-your-mouth custard topped with artisan caramel.", price: "₹160 / plate", img: "https://images.unsplash.com/photo-1528975604071-b4dc52a2d18c?auto=format&fit=crop&q=80&w=700" }
+        ];
+
+        function toggleModule(target) {
+            document.querySelectorAll('.route-card').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.menu-module').forEach(m => m.classList.remove('active-module'));
+            if(target === 'dessert') {
+                document.getElementById('routeDesserts').classList.add('active');
+                document.getElementById('moduleDessert').classList.add('active-module');
+            } else {
+                document.getElementById('routeCoffee').classList.add('active');
+                document.getElementById('moduleCoffee').classList.add('active-module');
+                window.requestAnimationFrame(() => updateCarouselPosition());
+            }
+        }
+
+        function changeDessert(idx, elem) {
+            document.querySelectorAll('.thumb-item').forEach(i => i.classList.remove('active'));
+            elem.classList.add('active');
+            const mainImg = document.getElementById('dessertImg');
+            mainImg.style.opacity = '0.3';
+            setTimeout(() => {
+                document.getElementById('dessertTitle').innerText = dessertDisplayData[idx].title;
+                document.getElementById('dessertDesc').innerText = dessertDisplayData[idx].desc;
+                document.getElementById('dessertPrice').innerText = dessertDisplayData[idx].price;
+                mainImg.src = dessertDisplayData[idx].img;
+                mainImg.style.opacity = '1';
+            }, 180);
+        }
+
+        let currentCarouselIndex = 0;
+        function slideCarousel(direction) {
+            if(window.innerWidth <= 768) return; 
+            const cards = document.querySelectorAll('.carousel-card');
+            const maxIdx = window.innerWidth <= 1024 ? cards.length - 2 : cards.length - 3;
+            currentCarouselIndex += direction;
+            if(currentCarouselIndex < 0) currentCarouselIndex = 0;
+            if(currentCarouselIndex > maxIdx) currentCarouselIndex = maxIdx;
+            window.requestAnimationFrame(() => updateCarouselPosition());
+        }
+
+        function updateCarouselPosition() {
+            if(window.innerWidth <= 768) return; 
+            const track = document.getElementById('coffeeTrack');
+            const card = document.querySelector('.carousel-card');
+            if(!card || !track) return;
+            const shift = currentCarouselIndex * (card.offsetWidth + 32);
+            track.style.transform = `translateX(-${shift}px)`;
+        }
+
+        let ticking = false;
+        let countersActivated = false;
+        
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    const header = document.getElementById('header');
+                    if(window.scrollY > 50) header.classList.add('scrolled');
+                    else header.classList.remove('scrolled');
+
+                    const statsSection = document.getElementById('counter-box');
+                    if (statsSection && !countersActivated && statsSection.getBoundingClientRect().top < window.innerHeight) {
+                        document.querySelectorAll('.counter').forEach(counter => {
+                            const target = +counter.getAttribute('data-target');
+                            const updateCount = () => {
+                                const count = +counter.innerText;
+                                const inc = target / 80;
+                                if (count < target) {
+                                    counter.innerText = target % 1 !== 0 ? (count + 0.1).toFixed(1) : Math.ceil(count + inc);
+                                    setTimeout(updateCount, 25);
+                                } else { counter.innerText = target; }
+                            };
+                            updateCount();
+                        });
+                        countersActivated = true;
+                    }
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        }, { passive: true });
+
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                if(window.innerWidth > 768) {
+                    document.getElementById('coffeeTrack').style.transform = `translateX(0px)`;
+                    currentCarouselIndex = 0;
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>
